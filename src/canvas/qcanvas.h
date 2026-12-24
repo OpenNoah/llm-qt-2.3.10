@@ -174,6 +174,10 @@ private:
     uint sel:1;
     uint ena:1;
     uint act:1;
+#ifndef __mips__
+    friend class QCanvasItemPtr;
+    uint serial;	// order of creation
+#endif
 };
 
 

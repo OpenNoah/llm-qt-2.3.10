@@ -273,21 +273,21 @@ public:
     {
 	// Order same-z objects by identity.
 	if (that.ptr->z()==ptr->z())
-	    return (Q_PTRINT)that.ptr <= (Q_PTRINT)ptr;
+	    return order(that.ptr) <= order(ptr);
 	return that.ptr->z() <= ptr->z();
     }
     int operator<(const QCanvasItemPtr& that) const
     {
 	// Order same-z objects by identity.
 	if (that.ptr->z()==ptr->z())
-	    return (Q_PTRINT)that.ptr < (Q_PTRINT)ptr;
+	    return order(that.ptr) < order(ptr);
 	return that.ptr->z() < ptr->z();
     }
     int operator>(const QCanvasItemPtr& that) const
     {
 	// Order same-z objects by identity.
 	if (that.ptr->z()==ptr->z())
-	    return (Q_PTRINT)that.ptr > (Q_PTRINT)ptr;
+	    return order(that.ptr) > order(ptr);
 	return that.ptr->z() > ptr->z();
     }
     bool operator==(const QCanvasItemPtr& that) const
@@ -297,6 +297,13 @@ public:
     operator QCanvasItem*() const { return ptr; }
 
 private:
+    // The device orders by address, so by creation while memory is not
+    // reused.  Other allocators have other orders: count there.
+#ifndef __mips__
+    static uint order( const QCanvasItem* i ) { return i->serial; }
+#else
+    static Q_PTRINT order( const QCanvasItem* i ) { return (Q_PTRINT)i; }
+#endif
     QCanvasItem* ptr;
 };
 
@@ -1437,6 +1444,10 @@ QCanvasItem::QCanvasItem(QCanvas* canvas) :
     sel=0;
     ena=0;
     act=0;
+#ifndef __mips__
+    static uint count = 0;
+    serial = ++count;
+#endif
 
     ext = 0;
     if (cnv) cnv->addItem(this);

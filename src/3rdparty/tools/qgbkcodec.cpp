@@ -122,6 +122,9 @@ QCString QGbkCodec::fromUnicode(const QString& uc, int& len_in_out) const
 	}
     }
     len_in_out = cursor - (uchar*)rstr.data();
+#ifndef __mips__
+    *cursor = 0;		// truncate() measures the string
+#endif
     rstr.truncate(len_in_out);
     return rstr;
 }

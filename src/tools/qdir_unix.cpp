@@ -176,8 +176,14 @@ QString QDir::rootDirPath()
   A path that can not be examined is reported on stdout and is neither.
 */
 
+#ifdef __mips__
+#define DELETE_NAME delete
+#else
+#define DELETE_NAME delete []
+#endif
+
 // Returns "<a>/<b>" in a buffer allocated with new[]; the callers release it
-// with plain delete (as the vendor does).
+// with plain delete (as the vendor does; delete [] elsewhere).
 
 char *nm_str_bin( const char *a, const char *b )
 {
@@ -194,14 +200,14 @@ static bool isFileByOrgName( const char *a, const char *b )
     struct stat st;
     if ( lstat( p, &st ) < 0 ) {
 	printf( "lstat   error   for\t %s\r\n", p );
-	delete p;
+	DELETE_NAME p;
 	return FALSE;
     }
     if ( ( st.st_mode & S_IFMT ) == S_IFREG ) {
-	delete p;
+	DELETE_NAME p;
 	return TRUE;
     }
-    delete p;
+    DELETE_NAME p;
     return FALSE;
 }
 
@@ -212,14 +218,14 @@ static bool isDirByOrgName( const char *a, const char *b )
     struct stat st;
     if ( lstat( p, &st ) < 0 ) {
 	printf( "lstat   error   for\t %s\r\n", p );
-	delete p;
+	DELETE_NAME p;
 	return FALSE;
     }
     if ( ( st.st_mode & S_IFMT ) == S_IFDIR ) {
-	delete p;
+	DELETE_NAME p;
 	return TRUE;
     }
-    delete p;
+    DELETE_NAME p;
     return FALSE;
 }
 
