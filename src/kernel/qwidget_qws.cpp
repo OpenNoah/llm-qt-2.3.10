@@ -88,6 +88,24 @@ static int takeLocalId()
     return --n;
 }
 
+#ifdef NOAH_QWS_ROOTLESS
+// A region of the screen in the coordinates of w's surface, whose origin is
+// the frame's top-left.
+static QRegion noah_surface_region( const QWidget *w, QRegion r )
+{
+    unsigned char *sdata;
+    int sw, sh, sls;
+    QPoint so;
+    if ( noah_qws_rootless()
+	 && noah_qws_surface( w->topLevelWidget(), sdata, sw, sh, sls, so ) )
+	r.translate( -so.x(), -so.y() );
+    return r;
+}
+#define NOAH_SURFACE_REGION(r) noah_surface_region( this, r )
+#else
+#define NOAH_SURFACE_REGION(r) r
+#endif
+
 // This repaints all children within a widget.
 
 static void paint_children(QWidget * p,const QRegion& r, bool post)
@@ -1163,7 +1181,7 @@ void QWidget::internalSetGeometry( int x, int y, int w, int h, bool isMove )
 			QRegion scrollRegion( alloc & oldAlloc );
 			if ( !scrollRegion.isEmpty() ) {
 			    QGfx * gfx = p->graphicsContext(FALSE);
-			    gfx->setClipDeviceRegion( scrollRegion );
+			    gfx->setClipDeviceRegion( NOAH_SURFACE_REGION( scrollRegion ) );
 			    gfx->scroll(x,y,w,h,oldp.x(),oldp.y());
 			    delete gfx;
 
@@ -1384,7 +1402,7 @@ void QWidget::scroll( int dx, int dy, const QRect& r )
 
 	if ( w > 0 && h > 0 ) {
 	    QGfx * mygfx=graphicsContext( FALSE );
-	    mygfx->setClipDeviceRegion( scrollRegion );
+	    mygfx->setClipDeviceRegion( NOAH_SURFACE_REGION( scrollRegion ) );
 	    mygfx->scroll(x2,y2,w,h,x1,y1);
 	    delete mygfx;
 	}
