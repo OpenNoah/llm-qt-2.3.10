@@ -2365,7 +2365,11 @@ bool QCanvasPixmapArray::readPixmaps(const QString& datafilenamepattern, int fc,
     if ( !maskonly ) {
 	reset();
 	framecount = fc;
+#ifdef __mips__
 	img = new QCanvasPixmap*[fc];
+#else
+	img = new QCanvasPixmap*[QMAX(fc,1)];	// 0: one picture
+#endif
     }
     bool ok = TRUE;
     bool arg = fc > 0;

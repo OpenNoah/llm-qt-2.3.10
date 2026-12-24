@@ -701,6 +701,10 @@ QWidget::QWidget( QWidget *parent, const char *name, WFlags f )
     winid = 0;					// default attributes
     widget_state = 0;
     widget_flags = f;
+#ifndef __mips__
+    propagate_font = 0;				// unused, but read with focus_policy
+    propagate_palette = 0;
+#endif
     focus_policy = 0;
     own_font = 0;
     own_palette = 0;
