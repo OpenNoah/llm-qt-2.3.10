@@ -46,8 +46,14 @@
 struct QShared
 {
     QShared()		{ count = 1; }
+#if defined(NOAH_QWS_ROOTLESS) || defined(NOAH_HOST_PORT)
+    // host builds: the vendor's programs copy strings in several threads
+    void ref()		{ __sync_add_and_fetch( &count, 1 ); }
+    bool deref()	{ return !__sync_sub_and_fetch( &count, 1 ); }
+#else
     void ref()		{ count++; }
     bool deref()	{ return !--count; }
+#endif
     uint count;
 };
 

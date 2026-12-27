@@ -305,7 +305,7 @@ QGArray &QGArray::assign( const QGArray &a )
 QGArray &QGArray::assign( const char *d, uint len )
 {
     if ( shd->count > 1 ) {			// disconnect this
-	shd->count--;
+	shd->deref();		// atomic on host builds
 	shd = newData();
 	CHECK_PTR( shd );
     } else {
@@ -328,7 +328,7 @@ QGArray &QGArray::duplicate( const QGArray &a )
 {
     if ( a.shd == shd ) {			// a.duplicate(a) !
 	if ( shd->count > 1 ) {
-	    shd->count--;
+	    shd->deref();		// atomic on host builds
 	    register array_data *n = newData();
 	    CHECK_PTR( n );
 	    if ( (n->len=shd->len) ) {
@@ -345,7 +345,7 @@ QGArray &QGArray::duplicate( const QGArray &a )
     }
     char *oldptr = 0;
     if ( shd->count > 1 ) {			// disconnect this
-	shd->count--;
+	shd->deref();		// atomic on host builds
 	shd = newData();
 	CHECK_PTR( shd );
     } else {					// delete after copy was made
@@ -388,7 +388,7 @@ QGArray &QGArray::duplicate( const char *d, uint len )
 	memcpy( data, d, len );
     }
     if ( shd->count > 1 ) {			// detach
-	shd->count--;
+	shd->deref();		// atomic on host builds
 	shd = newData();
 	CHECK_PTR( shd );
     } else {					// just a single reference
