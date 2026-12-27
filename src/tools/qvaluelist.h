@@ -269,7 +269,11 @@ public:
 	return result;
     }
 
+#ifdef NOAH_HOST_PORT	// a copy: "l.remove( l.first() )" deletes the original on the way
+    void remove( const T x ) {
+#else
     void remove( const T& x ) {
+#endif
 	Iterator first = Iterator( node->next );
 	Iterator last = Iterator( node );
 	while( first != last) {
