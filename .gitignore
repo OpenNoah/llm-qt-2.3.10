@@ -4,3 +4,4 @@ moc_*.cpp
 Makefile
 lib/lib*
 bin/*
+/src/moc/moc
