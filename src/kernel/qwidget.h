@@ -582,7 +582,8 @@ private:
     // np1501 vendor: the vendor's class has 14 more declarations than ours that
     // leave no trace in the binary (unknown what they are).  gcc 4.1 takes
     // declaration numbers into account when it assigns registers, so these
-    // stand in for them.  Only set in the library's own build (src/Makefile).
+    // stand in for them.  Only set when building this library (src/Makefile) and
+    // the five libopie2 libraries, never for the programs that use them.
     enum { Uid1, Uid2, Uid3, Uid4, Uid5, Uid6, Uid7, Uid8, Uid9, Uid10, Uid11, Uid12, Uid13 };
 #endif
     QColor	 bg_col;
