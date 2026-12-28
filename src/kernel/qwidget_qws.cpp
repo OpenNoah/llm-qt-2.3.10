@@ -1238,10 +1238,19 @@ void QWidget::setMinimumSize( int minw, int minh )
 {
     // This is really just a work-around. Layout shouldn't be asking
     // for minimum sizes bigger than the screen.
-    if ( minw > qt_maxWindowRect.width() )
-	minw = qt_maxWindowRect.width();
-    if ( minh > qt_maxWindowRect.height() )
-	minh = qt_maxWindowRect.height();
+    int limitw = qt_maxWindowRect.width();
+    int limith = qt_maxWindowRect.height();
+#ifdef NOAH_QWS_ROOTLESS
+    // The user can make a window larger than the device's screen.
+    if ( !isTopLevel() && topLevelWidget() ) {
+	limitw = QMAX( limitw, topLevelWidget()->width() );
+	limith = QMAX( limith, topLevelWidget()->height() );
+    }
+#endif
+    if ( minw > limitw )
+	minw = limitw;
+    if ( minh > limith )
+	minh = limith;
 
 #if defined(CHECK_RANGE)
     if ( minw < 0 || minh < 0 )
