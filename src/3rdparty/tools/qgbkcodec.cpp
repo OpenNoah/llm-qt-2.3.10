@@ -112,6 +112,14 @@ QCString QGbkCodec::fromUnicode(const QString& uc, int& len_in_out) const
 	    *cursor++ = ch.cell();
 	} else if ( (j = qt_UnicodeToGBK((ch.row() << 8) | ch.cell())) ) {
 	    // GBK
+#ifndef __mips__
+	    // The table has these two the wrong way round, unlike toUnicode():
+	    // file names with a dash did not come back the same.
+	    if ( ch.unicode() == 0x2014 )
+		j = 0xa1aa;
+	    else if ( ch.unicode() == 0x2015 )
+		j = 0xa844;
+#endif
 	    *cursor++ = (j >> 8)   | 0x80;
 	    *cursor++ = j & 0xff;
 	} else if ( ch.unicode() == 0xa0 ) {
