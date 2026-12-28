@@ -13805,7 +13805,7 @@ long QString::toLong( bool *ok, int base ) const
 	l--;
 	p++;
 	neg = 1;
-    } else if ( *p == '+' ) {
+    } else if ( l && *p == '+' ) {
 	l--;
 	p++;
     }
