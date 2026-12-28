@@ -1978,7 +1978,9 @@ QRect noah_qws_popup_area( const QWidget *popup )
     if ( info->shmid < 0 )
 	return QRect();
     QRect f( info->fx, info->fy, info->fw, info->fh );
-    if ( !noah_hostsized->contains( o->winId() ) )
+    // a page opened from a larger one has its size, but not from the host
+    if ( !noah_hostsized->contains( o->winId() ) &&
+	 f.width() <= qt_screen->width() + 4 && f.height() <= qt_screen->height() + 30 )
 	f &= QRect( 0, 0, qt_screen->width(), qt_screen->height() );
     return f;
 }
