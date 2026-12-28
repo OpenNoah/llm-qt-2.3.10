@@ -1736,7 +1736,9 @@ static void noah_relax_size( QWidget *w )
 // places children at fixed positions (often over a background picture of
 // the window's size).  Unless the window lays itself out (a QLayout, or a
 // child object named NOAH_QWS_OWN_LAYOUT), at a host resize:
-//  - its background pixmap stretches to the window;
+//  - its background pixmap stretches to the window, also where children
+//    (labels) have a copy of it to show their part of it (ParentOrigin);
+//    then all children follow the picture, also those at the top and bottom;
 //  - in width, scroll views (lists, icon views, text editors), line
 //    edits, combo boxes and children spanning most of it (panels, tab
 //    widgets) stretch with it;
@@ -1748,11 +1750,12 @@ static void noah_relax_size( QWidget *w )
 // Then the window repaints (the vendor's often do not erase).  The vendor
 // geometry is recorded at the window's first host resize.
 struct NoahFallbackChild {
-    NoahFallbackChild() : xmode( 0 ), ymode( 0 ) {}
+    NoahFallbackChild() : xmode( 0 ), ymode( 0 ), bg( FALSE ) {}
     QGuardedPtr<QWidget> w;
     QRect r;
     int xmode;          // 0 centred, 1 stretch
     int ymode;          // 0 centred, 1 stretch, 2 bottom, 3 top
+    bool bg;            // shows its part of the window's background
 };
 struct NoahFallback {
     QSize base;
@@ -1790,6 +1793,7 @@ static NoahFallback *noah_fallback( QWidget *w )
 	f->bg = *w->backgroundPixmap();
 	f->bgImage = f->bg.convertToImage();
     }
+    bool placed = FALSE;        // the background has places for the children
     const QObjectList *ch = w->children();
     if ( ch ) {
 	QObjectListIt it( *ch );
@@ -1812,12 +1816,22 @@ static NoahFallback *noah_fallback( QWidget *w )
 		fc.ymode = 2;
 	    else if ( r.bottom() * 4 < bh )
 		fc.ymode = 3;
+	    fc.bg = !f->bg.isNull() && c->backgroundOrigin() == QWidget::ParentOrigin
+		    && c->backgroundPixmap()
+		    && c->backgroundPixmap()->size() == f->bg.size();
 	    if ( fc.xmode || fc.ymode == 1 ) {
 		c->setMinimumSize( 0, 0 );
 		c->setMaximumSize( QWIDGETSIZE_MAX, QWIDGETSIZE_MAX );
 	    }
 	    f->children.append( fc );
+	    placed = placed || fc.bg;
 	}
+    }
+    if ( placed ) {
+	QValueList<NoahFallbackChild>::Iterator it;
+	for ( it = f->children.begin(); it != f->children.end(); ++it )
+	    if ( (*it).ymode != 1 )
+		(*it).ymode = 0;
     }
     noah_fallbacks->insert( w->winId(), f );
     return f;
@@ -1843,8 +1857,8 @@ static void noah_fallback_apply( QWidget *w, NoahFallback *f )
     const QSize s = w->size();
     if ( f->base.isEmpty() || s.isEmpty() )
 	return;
+    QPixmap pm;
     if ( !f->bgImage.isNull() ) {
-	QPixmap pm;
 	if ( s == f->base )
 	    pm = f->bg;
 	else
@@ -1880,6 +1894,8 @@ static void noah_fallback_apply( QWidget *w, NoahFallback *f )
 	    break;
 	}
 	c->setGeometry( x, y, cw, ch );
+	if ( (*it).bg )
+	    c->setBackgroundPixmap( pm );
     }
     w->repaint( TRUE );
 #undef NOAH_SX
