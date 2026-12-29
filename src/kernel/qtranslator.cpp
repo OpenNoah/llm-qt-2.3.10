@@ -473,7 +473,8 @@ bool QTranslator::load( const QString & filename, const QString & directory,
     // read.
     Q_UINT8 tag = 0;
     Q_UINT32 length = 0;
-    s >> tag >> length;
+    if ( !s.atEnd() )			// a file may have the magic only
+	s >> tag >> length;
     while( tag && length ) {
 	if ( tag == QTranslatorPrivate::Contexts && !d->contextArray ) {
 	    d->contextArray = new QByteArray;
