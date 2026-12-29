@@ -13124,7 +13124,8 @@ int QString::contains( const QString &str, bool cs ) const
     int len = str.length();
     int n = length();
     while ( n-- ) {				// counts overlapping strings
-	// ### Doesn't account for length of this - searches over "end"
+	if ( n + 1 < len )			// not beyond the end
+	    break;
 	if ( cs ) {
 	    if ( ucstrncmp( uc, str.unicode(), len ) == 0 )
 		count++;
