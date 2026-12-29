@@ -3915,8 +3915,15 @@ i = QMAX( a, i-1 );}
 void QMultiLineEdit::wrapLine( int line, int removed )
 {
     QMultiLineEditRow* r = contents->at( line );
+#ifdef __mips__
     int yPos;
     (void) rowYPos( line, &yPos );
+#else
+    /* noah-qws: a line out of view has no position (it was used without a
+       value): nothing to scroll then, but all lines move if it is above */
+    int yPos = 0;
+    const bool inView = rowYPos( line, &yPos );
+#endif
     QFontMetrics fm( font() );
     int i  = 0;
     QString s = r->s;
@@ -4018,6 +4025,13 @@ void QMultiLineEdit::wrapLine( int line, int removed )
     (void)setNumRowsAndTruncate();
     setAutoUpdate( oldAuto );
 
+#ifndef __mips__
+    if ( !inView ) {
+	if ( autoUpdate() )
+	    update();
+	return;
+    }
+#endif
     yPos += (nlines+1)  * cellHeight();
     int sh = (nlines-removed)  * cellHeight();
     if ( autoUpdate() ) {
