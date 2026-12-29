@@ -4591,6 +4591,10 @@ void QMultiLineEdit::slotCursorPosChange( int x, int y )
 	return;
     // vendor quirk: no null check before row->s[x]
     QMultiLineEditRow *row = contents->at( y );
+#ifndef __mips__
+    if ( !row )
+	return;
+#endif
     QByteArray arr;
     QDataStream ds( arr, IO_WriteOnly );
     ds << QString( row->s[x] );
