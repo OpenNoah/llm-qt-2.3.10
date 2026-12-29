@@ -13861,7 +13861,7 @@ ulong QString::toULong( bool *ok, int base ) const
 	goto bye;
     while ( l && p->isSpace() )			// skip leading space
 	l--,p++;
-    if ( *p == '+' )
+    if ( l && *p == '+' )
 	l--,p++;
 
     // NOTE: toLong() code is similar
