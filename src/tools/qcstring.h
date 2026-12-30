@@ -97,18 +97,26 @@ Q_EXPORT inline char *qstrcpy( char *dst, const char *src )
 
 Q_EXPORT char *qstrncpy( char *dst, const char *src, uint len );
 
+// The order if one of the strings is null: that of the addresses. On 64-bit
+// hosts the difference does not fit into an int; the sign is what it was.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ > 4
+#define Q_NULL_STRCMP(s1,s2) ( ((s2) != 0) - ((s1) != 0) )
+#else
+#define Q_NULL_STRCMP(s1,s2) ( (int)((Q_PTRINT)(s2) - (Q_PTRINT)(s1)) )
+#endif
+
 Q_EXPORT inline int cstrcmp( const char *str1, const char *str2 )
 { return strcmp(str1,str2); }
 
 Q_EXPORT inline int qstrcmp( const char *str1, const char *str2 )
-{ return (str1 && str2) ? strcmp(str1,str2) : (int)((Q_PTRINT)str2 - (Q_PTRINT)str1); }
+{ return (str1 && str2) ? strcmp(str1,str2) : Q_NULL_STRCMP(str1,str2); }
 
 Q_EXPORT inline int cstrncmp( const char *str1, const char *str2, uint len )
 { return strncmp(str1,str2,len); }
 
 Q_EXPORT inline int qstrncmp( const char *str1, const char *str2, uint len )
 { return (str1 && str2) ? strncmp(str1,str2,len) :
-			  (int)((Q_PTRINT)str2 - (Q_PTRINT)str1); }
+			  Q_NULL_STRCMP(str1,str2); }
 
 Q_EXPORT int qstricmp( const char *, const char * );
 

@@ -183,7 +183,7 @@ int qstricmp( const char *str1, const char *str2 )
     int res;
     uchar c;
     if ( !s1 || !s2 )
-	return s1 == s2 ? 0 : (int)((Q_PTRINT)s2 - (Q_PTRINT)s1);
+	return s1 == s2 ? 0 : Q_NULL_STRCMP(s1,s2);
     for ( ; !(res = (c=tolower(*s1)) - tolower(*s2)); s1++, s2++ )
 	if ( !c )				// strings are equal
 	    break;
@@ -217,7 +217,7 @@ int qstrnicmp( const char *str1, const char *str2, uint len )
     int res;
     uchar c;
     if ( !s1 || !s2 )
-	return (int)((Q_PTRINT)s2 - (Q_PTRINT)s1);
+	return Q_NULL_STRCMP(s1,s2);
     for ( ; len--; s1++, s2++ ) {
 	if ( (res = (c=tolower(*s1)) - tolower(*s2)) )
 	    return res;
